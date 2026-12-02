@@ -1,0 +1,1422 @@
+<title>Facebook Group Posting Planner</title>
+<style>
+  :root {
+    --bg: #f3eef1;
+    --bg-elevated: #ffffff;
+    --bg-sunk: #ece3e7;
+    --text: #2a1e22;
+    --text-muted: #6b5c61;
+    --accent: #7a2e44;
+    --accent-ink: #ffffff;
+    --accent-soft: #f0d9df;
+    --success: #3f6b47;
+    --success-soft: #dcebdd;
+    --warning: #8a672f;
+    --warning-soft: #f1e6d2;
+    --danger: #a23b3b;
+    --danger-soft: #f3dede;
+    --border: #e3d8dc;
+    --shadow: 0 1px 2px rgba(42, 30, 34, 0.06), 0 8px 24px -12px rgba(42, 30, 34, 0.18);
+    --radius: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #201a1d;
+      --bg-elevated: #2b2225;
+      --bg-sunk: #261e21;
+      --text: #f3eaec;
+      --text-muted: #c2aeb4;
+      --accent: #e895ac;
+      --accent-ink: #2a1015;
+      --accent-soft: #472833;
+      --success: #93c19b;
+      --success-soft: #263a29;
+      --warning: #dbb46e;
+      --warning-soft: #3a2f1e;
+      --danger: #e28f8f;
+      --danger-soft: #3f2626;
+      --border: #423338;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #201a1d;
+    --bg-elevated: #2b2225;
+    --bg-sunk: #261e21;
+    --text: #f3eaec;
+    --text-muted: #c2aeb4;
+    --accent: #e895ac;
+    --accent-ink: #2a1015;
+    --accent-soft: #472833;
+    --success: #93c19b;
+    --success-soft: #263a29;
+    --warning: #dbb46e;
+    --warning-soft: #3a2f1e;
+    --danger: #e28f8f;
+    --danger-soft: #3f2626;
+    --border: #423338;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Charter, Georgia, "Iowan Old Style", serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .eyebrow {
+    font-family: Optima, Candara, "Century Gothic", ui-sans-serif, sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  h1 {
+    font-family: Optima, Candara, "Century Gothic", ui-sans-serif, sans-serif;
+    font-weight: 600;
+    font-size: clamp(26px, 4vw, 34px);
+    margin: 4px 0 0;
+    text-wrap: balance;
+  }
+  h2 {
+    font-family: Optima, Candara, "Century Gothic", ui-sans-serif, sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+  .sub { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+
+  header.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+  .today-chip {
+    font-family: Optima, Candara, ui-sans-serif, sans-serif;
+    font-variant-numeric: tabular-nums;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  section { display: flex; flex-direction: column; gap: 12px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  /* Notices and the one-time upload prompt */
+  .notice {
+    font-size: 13.5px;
+    border-radius: 8px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+  }
+  .notice.info { background: var(--accent-soft); color: var(--accent); }
+  .notice.warn { background: var(--warning-soft); color: var(--warning); }
+  .notice.error { background: var(--danger-soft); color: var(--danger); }
+  .migrate {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .migrate .copy { min-width: 0; flex: 1 1 280px; font-size: 13.5px; }
+  .migrate .copy strong { font-family: Optima, Candara, ui-sans-serif, sans-serif; }
+  .migrate .copy span { display: block; color: var(--text-muted); margin-top: 2px; }
+
+  /* Today panel */
+  .today-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .group-card {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .group-card .name {
+    font-family: Optima, Candara, ui-sans-serif, sans-serif;
+    font-weight: 600;
+    font-size: 14.5px;
+  }
+  .group-card a.name-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    max-width: 100%;
+    padding: 7px 11px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: var(--accent-soft);
+    color: var(--accent);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .group-card a.name-link:hover { border-color: var(--accent); }
+  .group-card a.name-link .link-icon { flex-shrink: 0; font-size: 12px; }
+  .group-card .meta { font-size: 12.5px; color: var(--text-muted); }
+  .group-card.eligible { border-left: 3px solid var(--success); }
+  .group-card.review { border-left: 3px solid var(--warning); }
+  .row-actions { display: flex; gap: 8px; margin-top: 2px; }
+
+  .btn {
+    font-family: Optima, Candara, ui-sans-serif, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-sunk);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn.ghost { background: transparent; }
+  .btn.small { padding: 4px 9px; font-size: 11.5px; }
+  .btn.danger-text { color: var(--danger); background: transparent; border-color: transparent; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+
+  .empty {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  /* Week grid */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .week-col { background: var(--bg-elevated); padding: 10px 8px; min-height: 84px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .week-col.is-today { background: var(--accent-soft); }
+  .week-col .dow {
+    font-family: Optima, Candara, ui-sans-serif, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .week-col.is-today .dow { color: var(--accent); }
+  .chip {
+    font-size: 11.5px;
+    background: var(--bg-sunk);
+    border-radius: 6px;
+    padding: 3px 7px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  button.chip, a.chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    text-align: left;
+    color: var(--accent);
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+  button.chip:hover, a.chip:hover { background: var(--accent-soft); }
+  button.chip .chip-icon, a.chip .chip-icon { flex-shrink: 0; font-size: 10px; opacity: 0.75; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 720px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th {
+    font-family: Optima, Candara, ui-sans-serif, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    background: var(--bg-sunk);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.paused td:not(.actions-cell) { opacity: 0.5; }
+  td.actions-cell > div { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-weight: 600;
+  }
+  .pill.success { background: var(--success-soft); color: var(--success); }
+  .pill.warning { background: var(--warning-soft); color: var(--warning); }
+  .pill.muted { background: var(--bg-sunk); color: var(--text-muted); }
+  .days-inline { display: flex; gap: 3px; }
+  .day-dot {
+    width: 18px; height: 18px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9.5px; font-weight: 700;
+    background: var(--bg-sunk); color: var(--text-muted);
+    font-family: Optima, Candara, ui-sans-serif, sans-serif;
+  }
+  .day-dot.on { background: var(--accent); color: var(--accent-ink); }
+
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  input[type="text"], input[type="search"], input[type="number"], input[type="date"], textarea, select {
+    font-family: inherit;
+    font-size: 13.5px;
+    background: var(--bg-sunk);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  #search { min-width: 220px; max-width: 100%; }
+
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+  .sync-dot {
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-right: 6px;
+    background: var(--text-muted);
+  }
+  .sync-dot.on { background: var(--success); }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(20, 12, 14, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 50;
+  }
+  .overlay[hidden] { display: none; }
+  .modal {
+    background: var(--bg-elevated);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    width: 100%; max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px 24px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .modal h3 { font-family: Optima, Candara, ui-sans-serif, sans-serif; margin: 0; font-size: 17px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .field input, .field select, .field textarea { width: 100%; }
+  .field .hint { font-size: 12px; color: var(--text-muted); }
+  .field label.switch {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 600; color: var(--text);
+    cursor: pointer;
+  }
+  .field label.switch input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+  .dow-picker { display: flex; gap: 6px; }
+  .dow-picker button {
+    width: 34px; height: 34px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg-sunk); color: var(--text);
+    font-family: Optima, Candara, ui-sans-serif, sans-serif; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+  }
+  .dow-picker button.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .cadence-fields { display: none; flex-direction: column; gap: 12px; }
+  .cadence-fields.active { display: flex; }
+  .modal-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .modal-actions .right { display: flex; gap: 8px; }
+
+  @media (max-width: 640px) {
+    .wrap { padding-inline: 16px; }
+    .week-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Phones: the on-screen keyboard covers the lower half, so pop-up windows start at the
+     top and leave room underneath to scroll any field above the keyboard. */
+  @media (max-width: 640px), (pointer: coarse) {
+    .overlay {
+      display: block;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 12px 12px 0;
+    }
+    .overlay::after { content: ""; display: block; height: 75vh; }
+    .modal { margin: 0 auto; max-height: none; overflow: visible; }
+    /* Below 16px, iPhone zooms in when a field is tapped. */
+    input, textarea, select { font-size: 16px !important; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .group-card, .btn { transition: filter 0.12s ease; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Facebook Group Planner</div>
+      <h1 id="dateHeadline">—</h1>
+      <div class="sub">Groups you can post in today, at a glance — plus the full posting calendar.</div>
+    </div>
+    <div class="today-chip" id="weekLabel">Week of —</div>
+  </header>
+
+  <div class="notice info" id="notice" role="status" hidden></div>
+
+  <div class="card migrate" id="migrate" hidden>
+    <div class="copy">
+      <strong id="migrateTitle">Groups saved on this device</strong>
+      <span>Upload them once and every device you open this page on will show the same list.</span>
+    </div>
+    <div class="row-actions">
+      <button class="btn primary" id="migrateBtn">Upload them</button>
+      <button class="btn ghost" id="migrateSkipBtn">Start fresh</button>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-head">
+      <h2>Post today</h2>
+    </div>
+    <div id="todayGrid" class="today-grid"></div>
+    <div id="todayEmpty" class="empty" hidden>No scheduled groups today. Check "Needs a manual check" below, or take the day off.</div>
+    <div style="text-align:center;"><button class="btn primary" id="emptyAddBtn" hidden>+ Add your first group</button></div>
+  </section>
+
+  <section id="reviewSection">
+    <div class="section-head">
+      <h2>Needs a manual check</h2>
+      <div class="sub" style="margin:0;">Groups with irregular rules — sorted by longest since last posted.</div>
+    </div>
+    <div id="reviewGrid" class="today-grid"></div>
+    <div id="reviewEmpty" class="empty" hidden>Nothing needs a manual check right now.</div>
+  </section>
+
+  <section>
+    <h2>Week at a glance</h2>
+    <div class="week-grid" id="weekGrid"></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Calendar reminders</h2>
+      <div class="sub" style="margin:0;">Set these up once as recurring weekly events at 6:00 PM in iPhone Calendar — they stay put even if this browser tab closes.</div>
+    </div>
+    <div id="reminderGrid" class="today-grid"></div>
+    <div class="card" style="padding: 14px 18px; font-size: 13px; color: var(--text-muted);">
+      <strong style="color: var(--text);">On iPhone, for each card below:</strong>
+      <ol style="margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px;">
+        <li>Tap <strong>Copy details</strong> on the card.</li>
+        <li>Open Calendar → tap <strong>+</strong> → paste into the Title or Notes field.</li>
+        <li>Set the time to <strong>6:00 PM</strong> and turn off "All-day."</li>
+        <li>Tap <strong>Repeat</strong> → <strong>Every Week</strong>.</li>
+        <li>Tap <strong>Alert</strong> and choose when to be notified, then Save.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>All groups</h2>
+      <button class="btn primary" id="addBtn">+ Add group</button>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search groups, notes, or a day (e.g. Monday)…">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>Schedule</th>
+            <th>Weekly cap</th>
+            <th>Last posted</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span id="countLabel"></span>
+    <div class="toolbar">
+      <button class="btn small" id="exportBtn">Back up groups</button>
+      <button class="btn small" id="importBtn">Restore from backup</button>
+    </div>
+  </footer>
+</div>
+
+<div class="overlay" id="backupOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+    <h3 id="backupTitle">Back up your groups</h3>
+    <div class="sub" style="margin:0;">Copy this text and paste it somewhere safe — a Note, an email to yourself, a Google Doc. To restore, paste it back in under "Restore from backup".</div>
+    <textarea id="backupText" rows="8" readonly style="font-family: ui-monospace, monospace; font-size: 12px;"></textarea>
+    <div class="modal-actions">
+      <span id="copyStatus" class="sub" style="margin:0;"></span>
+      <div class="right">
+        <button class="btn ghost" id="backupCloseBtn">Close</button>
+        <button class="btn primary" id="copyBtn">Copy to clipboard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="restoreOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="restoreTitle">
+    <h3 id="restoreTitle">Restore from backup</h3>
+    <div class="sub" style="margin:0;" id="restoreSub">Paste the backup text you saved earlier, then select Restore. This replaces the groups currently in this browser.</div>
+    <textarea id="restoreText" rows="8" placeholder="Paste backup text here…" style="font-family: ui-monospace, monospace; font-size: 12px;"></textarea>
+    <div class="modal-actions">
+      <span id="restoreStatus" class="sub" style="margin:0; color: var(--danger);"></span>
+      <div class="right">
+        <button class="btn ghost" id="restoreCloseBtn">Cancel</button>
+        <button class="btn primary" id="restoreBtn">Restore</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="linkOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+    <h3 id="linkTitle">Group link</h3>
+    <div class="sub" style="margin:0;" id="linkSub"></div>
+    <input type="text" id="linkText" readonly style="font-family: ui-monospace, monospace; font-size: 13px;">
+    <div class="modal-actions">
+      <span id="linkCopyStatus" class="sub" style="margin:0;"></span>
+      <div class="right">
+        <button class="btn ghost" id="linkCloseBtn">Close</button>
+        <button class="btn primary" id="linkCopyBtn">Copy to clipboard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Add group</h3>
+    <div class="field">
+      <label for="f-name">Group name</label>
+      <input type="text" id="f-name" placeholder="e.g. Charlotte NC Buy/Sell Beauty & Wellness">
+    </div>
+    <div class="field">
+      <label for="f-link">Group link (optional)</label>
+      <input type="text" id="f-link" placeholder="https://facebook.com/groups/…">
+    </div>
+    <div class="field">
+      <label for="f-cadence">Posting schedule type</label>
+      <select id="f-cadence">
+        <option value="weekly">Specific weekdays</option>
+        <option value="custom">Irregular / custom rule</option>
+      </select>
+    </div>
+    <div class="cadence-fields" id="cadence-weekly">
+      <div class="field">
+        <label>Allowed days</label>
+        <div class="dow-picker" id="dowPicker"></div>
+      </div>
+      <div class="field">
+        <label for="f-cap">Max posts per week (optional)</label>
+        <input type="number" id="f-cap" min="1" placeholder="e.g. 1">
+      </div>
+    </div>
+    <div class="cadence-fields" id="cadence-custom">
+      <div class="field">
+        <label for="f-customRule">Rule, in your own words</label>
+        <textarea id="f-customRule" rows="2" placeholder="e.g. Once a month, admin approves posts on the 1st"></textarea>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-notes">Notes (optional)</label>
+      <textarea id="f-notes" rows="2" placeholder="Anything else worth remembering about this group"></textarea>
+    </div>
+    <div class="field">
+      <label class="switch" for="f-paused"><input type="checkbox" id="f-paused"><span>Pause this group</span></label>
+      <div class="hint">A paused group stays in the list but drops out of Post today, the week grid and the reminders.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn danger-text" id="deleteBtn" hidden>Delete group</button>
+      <div class="right">
+        <button class="btn ghost" id="cancelBtn">Cancel</button>
+        <button class="btn primary" id="saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "cbc-posting-planner-v1";
+  const MIGRATED_KEY = "cbc-posting-planner-uploaded";
+  const DOW_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const DOW_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const DOW_SHORT = ["S", "M", "T", "W", "T", "F", "S"];
+
+  function cryptoId() {
+    return "g_" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function safeId(id) {
+    return typeof id === "string" && /^[A-Za-z0-9_\-.~:@+]{1,100}$/.test(id) && id !== "." && id !== ".." ? id : cryptoId();
+  }
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.groups)); } catch (e) {}
+  }
+
+  function getFlag() {
+    try { return localStorage.getItem(MIGRATED_KEY) === "1"; } catch (e) { return false; }
+  }
+  function setFlag() {
+    try { localStorage.setItem(MIGRATED_KEY, "1"); } catch (e) {}
+  }
+
+  // mode: "connecting" until we know whether shared storage is available, then "sync" or "local".
+  const state = { groups: [], editingId: null, mode: "connecting", ready: false, readOnly: false };
+  let groupsRef = null;
+
+  function sortGroups(list) {
+    return list.slice().sort((a, b) => {
+      const ca = a.createdAt || 0, cb = b.createdAt || 0;
+      if (ca !== cb) return ca - cb;
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+  }
+
+  // ---------- Notices ----------
+  const noticeEl = document.getElementById("notice");
+  let noticeTimer = null;
+  function notify(msg, kind) {
+    noticeEl.textContent = msg;
+    noticeEl.className = "notice " + (kind || "info");
+    noticeEl.hidden = false;
+    clearTimeout(noticeTimer);
+    if (kind !== "warn") noticeTimer = setTimeout(() => { noticeEl.hidden = true; }, 8000);
+  }
+
+  function describeError(e, fallback) {
+    const code = e && e.code;
+    if (code === "quota_exceeded") return "The shared storage is full. Delete a group you no longer use, then try again.";
+    if (code === "invalid_argument") return "Your account can't change this planner, or the group was already removed. Refresh and try again.";
+    if (code === "resource_exhausted") return "Too many changes at once. Wait a few seconds and try again.";
+    if (code === "revoked") return "Your access to this planner changed. Reload the page to continue.";
+    return fallback + " Check your connection and try again.";
+  }
+
+  async function guarded(promise, fallback) {
+    try { await promise; return true; }
+    catch (e) { notify(describeError(e, fallback), "error"); return false; }
+  }
+
+  // ---------- Storage layer: shared database when available, this browser otherwise ----------
+  const writeQueues = {};
+  function queued(id, fn) {
+    const prev = writeQueues[id] || Promise.resolve();
+    const next = prev.catch(() => {}).then(fn);
+    writeQueues[id] = next;
+    return next;
+  }
+
+  function clean(g) { return JSON.parse(JSON.stringify(g)); }
+
+  async function addGroup(g) {
+    if (state.mode === "sync") {
+      return guarded(queued(g.id, () => groupsRef.doc(g.id).set(clean(g))), "Couldn't save the group.");
+    }
+    state.groups.push(g);
+    saveLocal();
+    render();
+    return true;
+  }
+
+  async function updateGroup(id, fields) {
+    if (state.mode === "sync") {
+      return guarded(queued(id, () => groupsRef.doc(id).update(clean(fields))), "Couldn't save your change.");
+    }
+    const g = state.groups.find((x) => x.id === id);
+    if (g) Object.assign(g, fields);
+    saveLocal();
+    render();
+    return true;
+  }
+
+  async function removeGroup(id) {
+    if (state.mode === "sync") {
+      return guarded(queued(id, () => groupsRef.doc(id).delete()), "Couldn't delete the group.");
+    }
+    state.groups = state.groups.filter((x) => x.id !== id);
+    saveLocal();
+    render();
+    return true;
+  }
+
+  // ---------- Date helpers ----------
+  function todayKey(d) {
+    const dt = d || new Date();
+    return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+  }
+
+  function startOfWeek(d) {
+    const dt = new Date(d);
+    dt.setHours(0, 0, 0, 0);
+    dt.setDate(dt.getDate() - dt.getDay());
+    return dt;
+  }
+
+  function postsThisWeek(group) {
+    const start = startOfWeek(new Date());
+    return (group.postLog || []).filter((iso) => new Date(iso + "T00:00:00") >= start).length;
+  }
+
+  function lastPostedLabel(group) {
+    const log = group.postLog || [];
+    if (!log.length) return "Never";
+    const last = log.slice().sort().pop();
+    const days = Math.round((new Date(todayKey() + "T00:00:00") - new Date(last + "T00:00:00")) / 86400000);
+    if (days === 0) return "Today";
+    if (days === 1) return "Yesterday";
+    return days + " days ago";
+  }
+
+  function daysSinceLast(group) {
+    const log = group.postLog || [];
+    if (!log.length) return Infinity;
+    const last = log.slice().sort().pop();
+    return Math.round((new Date(todayKey() + "T00:00:00") - new Date(last + "T00:00:00")) / 86400000);
+  }
+
+  // Only web links become clickable; a link typed without "https://" still works.
+  function safeUrl(link) {
+    const s = String(link || "").trim();
+    if (!s) return "";
+    try {
+      const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : "https://" + s);
+      return u.protocol === "https:" || u.protocol === "http:" ? u.href : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function groupAnchor(g, url) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_top";
+    a.rel = "noopener";
+    a.title = "Open this group";
+    a.oncontextmenu = (e) => { e.preventDefault(); showLinkModal(g.name, url); };
+    return a;
+  }
+
+  function showLinkModal(name, url) {
+    document.getElementById("linkSub").textContent = name;
+    const linkText = document.getElementById("linkText");
+    linkText.value = url;
+    document.getElementById("linkCopyStatus").textContent = "";
+    document.getElementById("linkOverlay").hidden = false;
+    linkText.focus();
+    linkText.select();
+  }
+
+  function matchesQuery(g, q) {
+    if (!q) return true;
+    if (g.name.toLowerCase().includes(q)) return true;
+    if ((g.notes || "").toLowerCase().includes(q)) return true;
+    if (g.cadenceType === "custom" && (g.customRule || "").toLowerCase().includes(q)) return true;
+    if (g.cadenceType === "weekly") {
+      return (g.days || []).some((d) => {
+        const dayName = DOW_LABELS[d].toLowerCase();
+        return dayName.includes(q) || q.includes(dayName);
+      });
+    }
+    return false;
+  }
+
+  function markPosted(id) {
+    const g = state.groups.find((x) => x.id === id);
+    if (!g || state.readOnly) return;
+    const key = todayKey();
+    const log = (g.postLog || []).slice();
+    if (log.includes(key)) return;
+    log.push(key);
+    updateGroup(id, { postLog: log });
+  }
+
+  function togglePaused(id) {
+    const g = state.groups.find((x) => x.id === id);
+    if (!g || state.readOnly) return;
+    updateGroup(id, { active: g.active === false });
+  }
+
+  // ---------- Render ----------
+  function render() {
+    const now = new Date();
+    const dow = now.getDay();
+    document.getElementById("dateHeadline").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    const wStart = startOfWeek(now);
+    document.getElementById("weekLabel").textContent =
+      "Week of " + wStart.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+    document.getElementById("addBtn").disabled = state.readOnly || state.mode === "connecting";
+
+    const loading = state.mode === "connecting" || (state.mode === "sync" && !state.ready);
+    const active = state.groups.filter((g) => g.active !== false);
+
+    // Today panel
+    const eligible = active.filter((g) => {
+      if (g.cadenceType !== "weekly") return false;
+      if (!(g.days || []).includes(dow)) return false;
+      if (g.maxPerWeek && postsThisWeek(g) >= g.maxPerWeek) return false;
+      return true;
+    });
+    const todayGrid = document.getElementById("todayGrid");
+    todayGrid.innerHTML = "";
+    eligible.forEach((g) => {
+      todayGrid.appendChild(groupCard(g, "eligible"));
+    });
+    const todayEmpty = document.getElementById("todayEmpty");
+    if (loading && !state.groups.length) todayEmpty.textContent = "Loading your groups…";
+    else if (!state.groups.length) todayEmpty.textContent = "No groups yet. Add your first Facebook group to get started.";
+    else if (!active.length) todayEmpty.textContent = "Every group is paused. Resume one from the list below.";
+    else todayEmpty.textContent = "No scheduled groups today. Check \"Needs a manual check\" below, or take the day off.";
+    todayEmpty.hidden = eligible.length > 0;
+    document.getElementById("emptyAddBtn").hidden = loading || state.readOnly || state.groups.length > 0;
+
+    // Manual review panel: custom-cadence groups
+    const review = active
+      .filter((g) => g.cadenceType === "custom")
+      .sort((a, b) => daysSinceLast(b) - daysSinceLast(a));
+    const reviewGrid = document.getElementById("reviewGrid");
+    reviewGrid.innerHTML = "";
+    review.forEach((g) => reviewGrid.appendChild(groupCard(g, "review")));
+    document.getElementById("reviewSection").hidden = review.length === 0;
+    document.getElementById("reviewEmpty").hidden = review.length > 0;
+
+    // Week grid
+    const weekGrid = document.getElementById("weekGrid");
+    weekGrid.innerHTML = "";
+    for (let d = 0; d < 7; d++) {
+      const col = document.createElement("div");
+      col.className = "week-col" + (d === dow ? " is-today" : "");
+      const label = document.createElement("div");
+      label.className = "dow";
+      label.textContent = DOW_LABELS[d];
+      col.appendChild(label);
+      active
+        .filter((g) => g.cadenceType === "weekly" && (g.days || []).includes(d))
+        .forEach((g) => {
+          let chip;
+          const url = safeUrl(g.link);
+          if (url) {
+            chip = groupAnchor(g, url);
+            chip.className = "chip";
+            const chipLabel = document.createElement("span");
+            chipLabel.textContent = g.name;
+            const icon = document.createElement("span");
+            icon.className = "chip-icon";
+            icon.textContent = "↗";
+            chip.append(chipLabel, icon);
+          } else {
+            chip = document.createElement("div");
+            chip.className = "chip";
+            chip.textContent = g.name;
+          }
+          col.appendChild(chip);
+        });
+      weekGrid.appendChild(col);
+    }
+
+    // Calendar reminder cards
+    const reminderGrid = document.getElementById("reminderGrid");
+    reminderGrid.innerHTML = "";
+    for (let d = 0; d < 7; d++) {
+      const names = active
+        .filter((g) => g.cadenceType === "weekly" && (g.days || []).includes(d))
+        .map((g) => g.name);
+      if (names.length) reminderGrid.appendChild(reminderCard(DOW_FULL[d], names));
+    }
+    const customNames = active.filter((g) => g.cadenceType === "custom").map((g) => g.name);
+    if (customNames.length) {
+      reminderGrid.appendChild(reminderCard("Weekly check-in (irregular-rule groups)", customNames));
+    }
+    if (!reminderGrid.children.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Add groups with a weekday schedule above to generate reminder cards.";
+      reminderGrid.appendChild(empty);
+    }
+
+    // Table
+    const q = (document.getElementById("search").value || "").toLowerCase().trim();
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+    if (!state.groups.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 6;
+      td.className = "empty";
+      td.textContent = loading ? "Loading your groups…" : "No groups yet.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+    state.groups
+      .filter((g) => matchesQuery(g, q))
+      .forEach((g) => {
+        const tr = document.createElement("tr");
+        if (g.active === false) tr.className = "paused";
+
+        const tdName = document.createElement("td");
+        const url = safeUrl(g.link);
+        if (url) {
+          const a = groupAnchor(g, url);
+          a.style.color = "var(--accent)";
+          a.textContent = g.name;
+          tdName.appendChild(a);
+        } else {
+          tdName.appendChild(document.createTextNode(g.name));
+        }
+        if (g.active === false) {
+          const pill = document.createElement("span");
+          pill.className = "pill muted";
+          pill.style.marginLeft = "8px";
+          pill.textContent = "Paused";
+          tdName.appendChild(pill);
+        }
+
+        const tdSchedule = document.createElement("td");
+        if (g.cadenceType === "weekly") {
+          const dots = document.createElement("div");
+          dots.className = "days-inline";
+          DOW_SHORT.forEach((lbl, i) => {
+            const dot = document.createElement("span");
+            dot.className = "day-dot" + ((g.days || []).includes(i) ? " on" : "");
+            dot.textContent = lbl;
+            dots.appendChild(dot);
+          });
+          tdSchedule.appendChild(dots);
+        } else {
+          const pill = document.createElement("span");
+          pill.className = "pill warning";
+          pill.textContent = "Custom rule";
+          tdSchedule.appendChild(pill);
+        }
+
+        const tdCap = document.createElement("td");
+        tdCap.textContent = g.cadenceType === "weekly" && g.maxPerWeek ? postsThisWeek(g) + " / " + g.maxPerWeek + " used" : "—";
+
+        const tdLast = document.createElement("td");
+        tdLast.textContent = lastPostedLabel(g);
+
+        const tdNotes = document.createElement("td");
+        tdNotes.textContent = g.cadenceType === "custom" ? (g.customRule || "") : (g.notes || "");
+        tdNotes.style.maxWidth = "220px";
+
+        const tdActions = document.createElement("td");
+        tdActions.className = "actions-cell";
+        const actionsRow = document.createElement("div");
+        const editBtn = document.createElement("button");
+        editBtn.className = "btn small";
+        editBtn.textContent = "Edit";
+        editBtn.disabled = state.readOnly;
+        editBtn.onclick = () => openModal(g.id);
+        const pauseBtn = document.createElement("button");
+        pauseBtn.className = "btn small ghost";
+        pauseBtn.textContent = g.active === false ? "Resume" : "Pause";
+        pauseBtn.disabled = state.readOnly;
+        pauseBtn.onclick = () => togglePaused(g.id);
+        actionsRow.append(editBtn, pauseBtn);
+        tdActions.appendChild(actionsRow);
+
+        tr.append(tdName, tdSchedule, tdCap, tdLast, tdNotes, tdActions);
+        tbody.appendChild(tr);
+      });
+
+    // Footer
+    const paused = state.groups.length - active.length;
+    const counts = active.length + " active group" + (active.length === 1 ? "" : "s") + " · " + paused + " paused · ";
+    const label = document.getElementById("countLabel");
+    label.textContent = "";
+    label.append(counts);
+    if (state.mode === "sync") {
+      const dot = document.createElement("span");
+      dot.className = "sync-dot on";
+      label.append(dot, "synced across your devices");
+    } else if (state.mode === "local") {
+      const dot = document.createElement("span");
+      dot.className = "sync-dot";
+      label.append(dot, "saved in this browser only. Use \u201cBack up groups\u201d to keep a copy or move to another device.");
+    } else {
+      label.append("connecting…");
+    }
+    document.getElementById("importBtn").hidden = state.readOnly;
+
+    updateMigrateBanner();
+  }
+
+  function groupCard(g, kind) {
+    const card = document.createElement("div");
+    card.className = "card group-card " + kind;
+    const name = document.createElement("div");
+    name.className = "name";
+    const url = safeUrl(g.link);
+    if (url) {
+      const a = groupAnchor(g, url);
+      a.className = "name-link";
+      const text = document.createElement("span");
+      text.textContent = g.name;
+      const icon = document.createElement("span");
+      icon.className = "link-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = "↗";
+      a.append(text, icon);
+      name.appendChild(a);
+    } else {
+      name.textContent = g.name;
+    }
+    card.appendChild(name);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    if (kind === "eligible") {
+      meta.textContent = g.maxPerWeek ? postsThisWeek(g) + "/" + g.maxPerWeek + " posted this week" : "Last posted: " + lastPostedLabel(g);
+    } else {
+      meta.textContent = (g.customRule || "Irregular schedule") + " · last posted " + lastPostedLabel(g).toLowerCase();
+    }
+    card.appendChild(meta);
+
+    const actions = document.createElement("div");
+    actions.className = "row-actions";
+    const markBtn = document.createElement("button");
+    markBtn.className = "btn small primary";
+    markBtn.textContent = "Mark posted today";
+    const already = (g.postLog || []).includes(todayKey());
+    markBtn.disabled = already || state.readOnly;
+    if (already) markBtn.textContent = "Posted today ✓";
+    markBtn.onclick = () => markPosted(g.id);
+    const editBtn = document.createElement("button");
+    editBtn.className = "btn small ghost";
+    editBtn.textContent = "Edit";
+    editBtn.disabled = state.readOnly;
+    editBtn.onclick = () => openModal(g.id);
+    actions.append(markBtn, editBtn);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  function reminderCard(title, names) {
+    const card = document.createElement("div");
+    card.className = "card group-card";
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = title;
+    card.appendChild(name);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = names.join(", ");
+    card.appendChild(meta);
+
+    const actions = document.createElement("div");
+    actions.className = "row-actions";
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "btn small primary";
+    copyBtn.textContent = "Copy details";
+    const status = document.createElement("span");
+    status.className = "meta";
+    status.style.alignSelf = "center";
+    copyBtn.onclick = async () => {
+      const text = title + "\n\n" + names.map((n) => "- " + n).join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "Copied";
+      } catch (err) {
+        status.textContent = "Couldn't copy";
+      }
+      setTimeout(() => { status.textContent = ""; }, 2000);
+    };
+    actions.append(copyBtn, status);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  // ---------- Upload of groups saved in this browser before sync existed ----------
+  const migrateEl = document.getElementById("migrate");
+  function updateMigrateBanner() {
+    const saved = loadLocal();
+    const show = state.mode === "sync" && state.ready && !state.readOnly &&
+      state.groups.length === 0 && !!saved && !getFlag();
+    migrateEl.hidden = !show;
+    if (show) {
+      document.getElementById("migrateTitle").textContent =
+        saved.length + " group" + (saved.length === 1 ? "" : "s") + " saved on this device";
+    }
+  }
+
+  document.getElementById("migrateBtn").addEventListener("click", async () => {
+    const saved = loadLocal();
+    if (!saved || state.mode !== "sync") return;
+    const btn = document.getElementById("migrateBtn");
+    btn.disabled = true;
+    const base = Date.now();
+    let ok = true;
+    for (let i = 0; i < saved.length && ok; i++) {
+      const g = clean(saved[i]);
+      g.id = safeId(g.id);
+      g.createdAt = g.createdAt || base + i;
+      ok = await addGroup(g);
+    }
+    btn.disabled = false;
+    if (ok) {
+      setFlag();
+      notify("Uploaded " + saved.length + " group" + (saved.length === 1 ? "" : "s") + ". They now sync across your devices.", "info");
+    }
+  });
+  document.getElementById("migrateSkipBtn").addEventListener("click", () => {
+    setFlag();
+    updateMigrateBanner();
+  });
+
+  // ---------- Phone keyboard ----------
+  const phone = window.matchMedia("(max-width: 640px), (pointer: coarse)");
+
+  // Move the tapped field near the top of the screen, clear of the keyboard.
+  document.querySelectorAll(".overlay").forEach((o) => {
+    o.addEventListener("focusin", (e) => {
+      const field = e.target;
+      if (!phone.matches || field.readOnly || !field.matches('input[type="text"], input[type="number"], textarea')) return;
+      o.scrollTop += field.getBoundingClientRect().top - 64;
+    });
+  });
+
+  // ---------- Add / edit modal ----------
+  const overlay = document.getElementById("overlay");
+  const dowPicker = document.getElementById("dowPicker");
+  let selectedDays = [];
+
+  DOW_SHORT.forEach((lbl, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = lbl;
+    b.setAttribute("aria-label", DOW_FULL[i]);
+    b.onclick = () => {
+      const idx = selectedDays.indexOf(i);
+      if (idx > -1) selectedDays.splice(idx, 1);
+      else selectedDays.push(i);
+      renderDowPicker();
+    };
+    dowPicker.appendChild(b);
+  });
+
+  function renderDowPicker() {
+    Array.from(dowPicker.children).forEach((b, i) => {
+      b.className = selectedDays.includes(i) ? "on" : "";
+    });
+  }
+
+  function openModal(id) {
+    resetDeleteBtn();
+    state.editingId = id || null;
+    const g = id ? state.groups.find((x) => x.id === id) : null;
+    document.getElementById("modalTitle").textContent = g ? "Edit group" : "Add group";
+    document.getElementById("deleteBtn").hidden = !g;
+    document.getElementById("f-name").value = g ? g.name : "";
+    document.getElementById("f-link").value = g ? g.link || "" : "";
+    document.getElementById("f-cadence").value = g ? g.cadenceType : "weekly";
+    document.getElementById("f-cap").value = g && g.maxPerWeek ? g.maxPerWeek : "";
+    document.getElementById("f-customRule").value = g ? g.customRule || "" : "";
+    document.getElementById("f-notes").value = g ? g.notes || "" : "";
+    document.getElementById("f-paused").checked = !!g && g.active === false;
+    selectedDays = g ? (g.days || []).slice() : [];
+    renderDowPicker();
+    toggleCadenceFields();
+    overlay.hidden = false;
+    overlay.scrollTop = 0;
+    // On a phone, wait for a tap so the keyboard doesn't cover the window as it opens.
+    if (!phone.matches) document.getElementById("f-name").focus();
+  }
+
+  function closeModal() {
+    overlay.hidden = true;
+    state.editingId = null;
+  }
+
+  function toggleCadenceFields() {
+    const type = document.getElementById("f-cadence").value;
+    document.getElementById("cadence-weekly").classList.toggle("active", type === "weekly");
+    document.getElementById("cadence-custom").classList.toggle("active", type === "custom");
+  }
+
+  document.getElementById("f-cadence").addEventListener("change", toggleCadenceFields);
+  document.getElementById("addBtn").addEventListener("click", () => openModal(null));
+  document.getElementById("emptyAddBtn").addEventListener("click", () => openModal(null));
+  document.getElementById("cancelBtn").addEventListener("click", closeModal);
+  // On a phone, a stray tap beside the window must not throw away what was typed.
+  overlay.addEventListener("click", (e) => { if (e.target === overlay && !phone.matches) closeModal(); });
+
+  document.getElementById("saveBtn").addEventListener("click", async () => {
+    const name = document.getElementById("f-name").value.trim();
+    if (!name) { document.getElementById("f-name").focus(); return; }
+    const cadenceType = document.getElementById("f-cadence").value;
+    const payload = {
+      name,
+      link: document.getElementById("f-link").value.trim(),
+      cadenceType,
+      days: cadenceType === "weekly" ? selectedDays.slice().sort() : [],
+      maxPerWeek: cadenceType === "weekly" && document.getElementById("f-cap").value ? Number(document.getElementById("f-cap").value) : null,
+      customRule: cadenceType === "custom" ? document.getElementById("f-customRule").value.trim() : "",
+      notes: document.getElementById("f-notes").value.trim(),
+      active: !document.getElementById("f-paused").checked,
+    };
+    const editingId = state.editingId;
+    closeModal();
+    if (editingId) {
+      await updateGroup(editingId, payload);
+    } else {
+      await addGroup(Object.assign({ id: cryptoId(), postLog: [], createdAt: Date.now() }, payload));
+    }
+  });
+
+  document.getElementById("deleteBtn").addEventListener("click", async () => {
+    if (!state.editingId) return;
+    const g = state.groups.find((x) => x.id === state.editingId);
+    if (!g) return;
+    const btn = document.getElementById("deleteBtn");
+    // confirm() is unavailable in the viewer, so the button asks twice instead
+    if (btn.dataset.armed !== "1") {
+      btn.dataset.armed = "1";
+      btn.textContent = "Select again to delete";
+      return;
+    }
+    btn.dataset.armed = "";
+    btn.textContent = "Delete group";
+    const id = state.editingId;
+    closeModal();
+    await removeGroup(id);
+  });
+  function resetDeleteBtn() {
+    const btn = document.getElementById("deleteBtn");
+    btn.dataset.armed = "";
+    btn.textContent = "Delete group";
+  }
+
+  document.getElementById("search").addEventListener("input", render);
+
+  // ---------- Backup (copy-to-clipboard, since file downloads are blocked in the viewer) ----------
+  const backupOverlay = document.getElementById("backupOverlay");
+  const backupText = document.getElementById("backupText");
+  const copyStatus = document.getElementById("copyStatus");
+
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    backupText.value = JSON.stringify(state.groups, null, 2);
+    copyStatus.textContent = "";
+    backupOverlay.hidden = false;
+    backupText.focus();
+    backupText.select();
+  });
+  document.getElementById("backupCloseBtn").addEventListener("click", () => { backupOverlay.hidden = true; });
+  backupOverlay.addEventListener("click", (e) => { if (e.target === backupOverlay) backupOverlay.hidden = true; });
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    backupText.focus();
+    backupText.select();
+    try {
+      await navigator.clipboard.writeText(backupText.value);
+      copyStatus.textContent = "Copied.";
+    } catch (err) {
+      const ok = document.execCommand && document.execCommand("copy");
+      copyStatus.textContent = ok ? "Copied." : "Couldn't copy automatically — the text is selected, press Cmd/Ctrl+C.";
+    }
+  });
+
+  // Restore (paste-back, mirrors the backup flow)
+  const restoreOverlay = document.getElementById("restoreOverlay");
+  const restoreText = document.getElementById("restoreText");
+  const restoreStatus = document.getElementById("restoreStatus");
+
+  document.getElementById("importBtn").addEventListener("click", () => {
+    restoreText.value = "";
+    restoreStatus.textContent = "";
+    document.getElementById("restoreSub").textContent =
+      "Paste the backup text you saved earlier, then select Restore. This replaces the groups currently " +
+      (state.mode === "sync" ? "in the shared planner." : "in this browser.");
+    restoreOverlay.hidden = false;
+    restoreText.focus();
+  });
+  document.getElementById("restoreCloseBtn").addEventListener("click", () => { restoreOverlay.hidden = true; });
+  restoreOverlay.addEventListener("click", (e) => { if (e.target === restoreOverlay && !phone.matches) restoreOverlay.hidden = true; });
+
+  document.getElementById("restoreBtn").addEventListener("click", async () => {
+    let parsed;
+    try {
+      parsed = JSON.parse(restoreText.value);
+      if (!Array.isArray(parsed) || !parsed.every((g) => g && typeof g === "object" && typeof g.name === "string")) throw new Error("bad shape");
+    } catch (err) {
+      restoreStatus.textContent = "Couldn't read that — make sure you pasted the full backup text.";
+      return;
+    }
+    const base = Date.now();
+    const incoming = parsed.map((g, i) => {
+      const c = clean(g);
+      c.id = safeId(c.id);
+      c.createdAt = c.createdAt || base + i;
+      return c;
+    });
+    if (state.mode === "sync") {
+      const btn = document.getElementById("restoreBtn");
+      btn.disabled = true;
+      restoreStatus.textContent = "Restoring…";
+      const keep = new Set(incoming.map((g) => g.id));
+      let ok = true;
+      for (const g of incoming) { if (ok) ok = await addGroup(g); }
+      for (const g of state.groups) { if (ok && !keep.has(g.id)) ok = await removeGroup(g.id); }
+      btn.disabled = false;
+      restoreStatus.textContent = "";
+      if (ok) restoreOverlay.hidden = true;
+    } else {
+      state.groups = incoming;
+      saveLocal();
+      render();
+      restoreOverlay.hidden = true;
+    }
+  });
+
+  // ---------- Link modal (view/copy a single group's link — the click-through itself is blocked in the viewer) ----------
+  const linkOverlay = document.getElementById("linkOverlay");
+  const linkText = document.getElementById("linkText");
+  const linkCopyStatus = document.getElementById("linkCopyStatus");
+
+  document.getElementById("linkCloseBtn").addEventListener("click", () => { linkOverlay.hidden = true; });
+  linkOverlay.addEventListener("click", (e) => { if (e.target === linkOverlay) linkOverlay.hidden = true; });
+
+  document.getElementById("linkCopyBtn").addEventListener("click", async () => {
+    linkText.focus();
+    linkText.select();
+    try {
+      await navigator.clipboard.writeText(linkText.value);
+      linkCopyStatus.textContent = "Copied.";
+    } catch (err) {
+      const ok = document.execCommand && document.execCommand("copy");
+      linkCopyStatus.textContent = ok ? "Copied." : "Couldn't copy automatically — the link is selected, press Cmd/Ctrl+C, or tap-and-hold to copy.";
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!overlay.hidden) closeModal();
+    if (!backupOverlay.hidden) backupOverlay.hidden = true;
+    if (!restoreOverlay.hidden) restoreOverlay.hidden = true;
+    if (!linkOverlay.hidden) linkOverlay.hidden = true;
+  });
+
+  // ---------- Start up ----------
+  function useLocal() {
+    state.mode = "local";
+    state.ready = true;
+    state.groups = loadLocal() || [];
+    render();
+  }
+
+  async function connect() {
+    let db = null;
+    try {
+      if (window.claude && typeof window.claude.use === "function") db = await window.claude.use("db");
+    } catch (e) { db = null; }
+    if (!db) { useLocal(); return; }
+
+    // Viewers without write access get a read-only planner instead of buttons that fail.
+    try {
+      const user = await window.claude.use("user");
+      const can = user ? await user.can("data.write") : null;
+      if (can === false) {
+        state.readOnly = true;
+        notify("You can view this planner but not change it. Ask the owner for Contributor access to post and edit.", "warn");
+      }
+    } catch (e) {}
+
+    groupsRef = db.collection("groups");
+    state.mode = "sync";
+    render();
+
+    const readyTimer = setTimeout(() => { if (!state.ready) { state.ready = true; render(); } }, 5000);
+    groupsRef.onSnapshot(
+      (snap) => {
+        state.groups = sortGroups(snap.docs.map((d) => Object.assign({ id: d.id }, d.data())));
+        if (!snap.metadata.fromCache || snap.size > 0) { state.ready = true; clearTimeout(readyTimer); }
+        render();
+      },
+      (err) => {
+        state.ready = true;
+        if (err && err.code === "revoked") state.readOnly = true;
+        notify(describeError(err, "Lost the connection to your groups."), "error");
+        render();
+      }
+    );
+  }
+
+  render();
+  connect();
+})();
+</script>
