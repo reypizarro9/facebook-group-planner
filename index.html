@@ -212,6 +212,7 @@
     outline-offset: 2px;
   }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .btn.posted { background: var(--success-soft); color: var(--success); border-color: transparent; }
   .btn.ghost { background: transparent; }
   .btn.small { padding: 4px 9px; font-size: 11.5px; }
   .btn.danger-text { color: var(--danger); background: transparent; border-color: transparent; }
@@ -800,14 +801,13 @@
     return false;
   }
 
-  function markPosted(id) {
+  // Marks today as posted, or takes the mark off again if it was a mistake.
+  function togglePosted(id) {
     const g = state.groups.find((x) => x.id === id);
     if (!g || state.readOnly) return;
     const key = todayKey();
-    const log = (g.postLog || []).slice();
-    if (log.includes(key)) return;
-    log.push(key);
-    updateGroup(id, { postLog: log });
+    const log = g.postLog || [];
+    updateGroup(id, { postLog: log.includes(key) ? log.filter((d) => d !== key) : log.concat(key) });
   }
 
   function togglePaused(id) {
@@ -834,7 +834,7 @@
     const eligible = active.filter((g) => {
       if (g.cadenceType !== "weekly") return false;
       if (!(g.days || []).includes(dow)) return false;
-      if (g.maxPerWeek && postsThisWeek(g) >= g.maxPerWeek) return false;
+      if (g.maxPerWeek && postsThisWeek(g) >= g.maxPerWeek && !(g.postLog || []).includes(todayKey())) return false;
       return true;
     });
     const todayGrid = document.getElementById("todayGrid");
@@ -1055,12 +1055,12 @@
     const actions = document.createElement("div");
     actions.className = "row-actions";
     const markBtn = document.createElement("button");
-    markBtn.className = "btn small primary";
-    markBtn.textContent = "Mark posted today";
     const already = (g.postLog || []).includes(todayKey());
-    markBtn.disabled = already || state.readOnly;
-    if (already) markBtn.textContent = "Posted today ✓";
-    markBtn.onclick = () => markPosted(g.id);
+    markBtn.className = "btn small " + (already ? "posted" : "primary");
+    markBtn.textContent = already ? "Posted ✓ · tap to undo" : "Mark posted today";
+    markBtn.title = already ? "Tap to take off today's mark" : "";
+    markBtn.disabled = state.readOnly;
+    markBtn.onclick = () => togglePosted(g.id);
     const editBtn = document.createElement("button");
     editBtn.className = "btn small ghost";
     editBtn.textContent = "Edit";
