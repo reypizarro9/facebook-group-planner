@@ -124,6 +124,10 @@
     white-space: nowrap;
   }
 
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+  .fb-btn { font-size: 13px; padding: 9px 16px; border-radius: 999px; white-space: nowrap; }
+
   section { display: flex; flex-direction: column; gap: 12px; }
   .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
@@ -407,7 +411,10 @@
       <h1 id="dateHeadline">—</h1>
       <div class="sub">Groups you can post in today, at a glance — plus the full posting calendar.</div>
     </div>
-    <div class="today-chip" id="weekLabel">Week of —</div>
+    <div class="top-actions">
+      <a class="btn primary fb-btn" href="https://www.facebook.com/" target="_top" rel="noopener">Connect to Facebook</a>
+      <div class="today-chip" id="weekLabel">Week of —</div>
+    </div>
   </header>
 
   <div class="notice info" id="notice" role="status" hidden></div>
